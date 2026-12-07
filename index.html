@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b2545">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>❄️ Winterurlaub-Guide</title>
+<style>
+  :root{
+    --navy:#0b2545;
+    --navy-light:#16407a;
+    --ice:#eef5fc;
+    --white:#ffffff;
+    --blue:#2b6cb0;
+    --gold:#f4b400;
+    --gold-bg:#fff7e0;
+    --green:#2f9e44;
+    --red:#e03131;
+    --gray:#6b7280;
+    --radius:18px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:#d7e8fb;
+    color:#1a1a1a;
+  }
+  .phone{
+    max-width:480px;
+    margin:0 auto;
+    min-height:100vh;
+    background:var(--ice);
+    position:relative;
+    overflow:hidden;
+    box-shadow:0 0 40px rgba(0,0,0,0.25);
+  }
+  .snow{position:fixed; inset:0; max-width:480px; margin:0 auto; pointer-events:none; overflow:hidden; z-index:5;}
+  .flake{position:absolute; top:-10%; color:#fff; opacity:.8; animation:fall linear infinite;}
+  @keyframes fall{ to{ transform:translateY(115vh) translateX(10px); } }
+
+  header{
+    position:sticky; top:0; z-index:20;
+    background:linear-gradient(135deg,var(--navy),var(--navy-light));
+    color:#fff;
+    padding:16px 18px 14px;
+    border-bottom-left-radius:22px;
+    border-bottom-right-radius:22px;
+    box-shadow:0 6px 18px rgba(11,37,69,0.25);
+  }
+  header h1{margin:0 0 2px; font-size:1.3rem; display:flex; align-items:center; gap:8px;}
+  header .sub{font-size:.8rem; opacity:.85; margin:0;}
+  .pillrow{display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;}
+  .pill{
+    background:rgba(255,255,255,0.12);
+    border:1px solid rgba(255,255,255,0.25);
+    border-radius:999px;
+    padding:5px 11px;
+    font-size:.72rem;
+    display:flex; align-items:center; gap:5px;
+  }
+  .pill.clickable{cursor:pointer;}
+  .countdown{font-weight:700; color:var(--gold);}
+
+  main{padding:14px 14px 90px; position:relative; z-index:2;}
+
+  .notice{
+    background:var(--gold-bg);
+    border:1px solid #ffe2a1;
+    border-radius:var(--radius);
+    padding:12px 14px;
+    font-size:.82rem;
+    margin-bottom:12px;
+    line-height:1.4;
+  }
+  .notice b{display:block; margin-bottom:3px;}
+  .notice.sync{background:#eaf3ff; border-color:#cfe3fb;}
+
+  .stats{display:flex; gap:10px; margin-bottom:14px;}
+  .stat{
+    flex:1; background:#fff; border-radius:var(--radius); padding:10px; text-align:center;
+    box-shadow:0 2px 8px rgba(11,37,69,0.08);
+  }
+  .stat .num{font-size:1.25rem; font-weight:800; color:var(--navy);}
+  .stat .lbl{font-size:.65rem; color:var(--gray); margin-top:2px;}
+
+  .controls{position:sticky; top:0; z-index:15; background:var(--ice); padding:10px 0 10px; margin-top:-4px;}
+  .searchbar{position:relative; margin-bottom:10px;}
+  .searchbar input{
+    width:100%; padding:11px 36px 11px 14px; border-radius:14px; border:1px solid #cdd9e8;
+    font-size:.9rem; background:#fff;
+  }
+  .searchbar span{position:absolute; right:12px; top:50%; transform:translateY(-50%); opacity:.5;}
+  .chiprow{display:flex; gap:8px; overflow-x:auto; padding-bottom:2px;}
+  .chip{
+    flex:0 0 auto; padding:8px 14px; border-radius:999px; border:1px solid #cdd9e8;
+    background:#fff; font-size:.78rem; font-weight:600; color:var(--navy); cursor:pointer;
+    display:flex; align-items:center; gap:6px; white-space:nowrap;
+  }
+  .chip.active{background:var(--navy); color:#fff; border-color:var(--navy);}
+
+  .card{
+    background:#fff; border-radius:var(--radius); margin-bottom:12px; overflow:hidden;
+    box-shadow:0 3px 10px rgba(11,37,69,0.08);
+    border:1px solid #e7eef7;
+  }
+  .card.top3{border:2px solid var(--gold); box-shadow:0 0 0 4px rgba(244,180,0,0.12), 0 3px 10px rgba(11,37,69,0.08);}
+  .card.closed{opacity:.6;}
+  .cardhead{padding:14px 14px 10px; cursor:pointer; position:relative;}
+  .toprow{display:flex; align-items:flex-start; gap:10px;}
+  .rankbadge{
+    flex:0 0 auto; width:34px; height:34px; border-radius:50%; background:var(--ice);
+    display:flex; align-items:center; justify-content:center; font-weight:800; font-size:.85rem; color:var(--navy);
+  }
+  .card.top3 .rankbadge{background:var(--gold); color:#4a3200; font-size:1.05rem;}
+  .titlewrap{flex:1; min-width:0;}
+  .titlewrap h3{margin:0; font-size:.98rem; line-height:1.3;}
+  .card.closed .titlewrap h3{text-decoration:line-through;}
+  .titlewrap .desc{font-size:.76rem; color:var(--gray); margin-top:3px; line-height:1.35;}
+  .chev{flex:0 0 auto; font-size:1.1rem; color:var(--gray); transition:transform .2s ease;}
+  .card.open .chev{transform:rotate(180deg);}
+
+  .metapills{display:flex; flex-wrap:wrap; gap:6px; margin-top:10px;}
+  .metapill{
+    background:var(--ice); color:var(--navy); font-size:.68rem; font-weight:600;
+    padding:4px 9px; border-radius:999px; display:flex; align-items:center; gap:4px;
+  }
+  .warnpill{background:#ffe8e8; color:var(--red);}
+
+  .peoplerow{display:flex; align-items:center; gap:6px; margin-top:10px; flex-wrap:wrap;}
+  .avatar{
+    width:22px; height:22px; border-radius:50%; background:var(--blue); color:#fff; font-size:.62rem;
+    display:flex; align-items:center; justify-content:center; font-weight:700; margin-left:-6px; border:2px solid #fff;
+  }
+  .avatar:first-child{margin-left:0;}
+  .peoplenames{font-size:.7rem; color:var(--gray); margin-left:4px;}
+  .countbadge{margin-left:auto; font-size:.72rem; font-weight:800; color:var(--navy); background:var(--ice); padding:3px 9px; border-radius:999px;}
+
+  .bar{height:6px; border-radius:4px; background:#edf1f7; margin-top:9px; overflow:hidden;}
+  .bar i{display:block; height:100%; background:linear-gradient(90deg,var(--blue),var(--navy)); border-radius:4px;}
+  .card.top3 .bar i{background:linear-gradient(90deg,var(--gold),#d99400);}
+
+  .ribbon{
+    font-size:.68rem; font-weight:800; color:#4a3200; background:var(--gold);
+    display:inline-flex; align-items:center; gap:4px; padding:3px 9px; border-radius:999px; margin-bottom:8px;
+  }
+
+  .details{display:none; padding:0 14px 16px; border-top:1px dashed #e7eef7;}
+  .card.open .details{display:block;}
+  .details h4{font-size:.74rem; text-transform:uppercase; letter-spacing:.04em; color:var(--gray); margin:12px 0 6px;}
+  .proscons{display:flex; gap:10px;}
+  .proscons .col{flex:1;}
+  .proscons ul{list-style:none; margin:0; padding:0; font-size:.8rem; line-height:1.45;}
+  .proscons li{margin-bottom:5px; padding-left:18px; position:relative;}
+  .pro li:before{content:"✅"; position:absolute; left:0; font-size:.7rem;}
+  .con li:before{content:"❌"; position:absolute; left:0; font-size:.7rem;}
+  .winterbox{background:#eaf3ff; border-radius:12px; padding:9px 11px; font-size:.78rem; margin-top:10px; line-height:1.4;}
+  .tipbox{background:#f1fbf0; border:1px solid #d6f0d2; border-radius:12px; padding:9px 11px; font-size:.78rem; margin-top:8px; line-height:1.4;}
+  .linkbtn{
+    display:inline-block; margin-top:10px; font-size:.78rem; font-weight:700; color:var(--blue);
+    text-decoration:none; border:1px solid var(--blue); padding:6px 12px; border-radius:999px;
+  }
+
+  .emptystate{text-align:center; padding:40px 20px; color:var(--gray); font-size:.85rem;}
+
+  footer{text-align:center; font-size:.68rem; color:var(--gray); padding:10px 20px 90px; line-height:1.5;}
+
+  nav.bottomnav{
+    position:fixed; bottom:0; left:0; right:0; max-width:480px; margin:0 auto;
+    background:#fff; border-top:1px solid #e7eef7;
+    display:flex; z-index:30; box-shadow:0 -4px 14px rgba(11,37,69,0.08);
+  }
+  nav.bottomnav button{
+    flex:1; background:none; border:none; padding:10px 4px 9px; font-size:.65rem; color:var(--gray);
+    display:flex; flex-direction:column; align-items:center; gap:3px; font-family:inherit;
+  }
+  nav.bottomnav button .ic{font-size:1.15rem;}
+  nav.bottomnav button.active{color:var(--navy); font-weight:700;}
+
+  .toast{
+    position:fixed; bottom:72px; left:50%; transform:translateX(-50%) translateY(20px);
+    background:var(--navy); color:#fff; padding:10px 16px; border-radius:12px; font-size:.8rem;
+    opacity:0; transition:all .25s ease; z-index:60; max-width:85%; text-align:center;
+    pointer-events:none;
+  }
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+
+  .screen{display:none;}
+  .screen.active{display:block;}
+
+  .subtabs{display:flex; gap:8px; overflow-x:auto; margin-bottom:12px; padding-bottom:2px;}
+  .subtab{
+    flex:0 0 auto; padding:8px 14px; border-radius:999px; border:1px solid #cdd9e8;
+    background:#fff; font-size:.78rem; font-weight:600; color:var(--navy); cursor:pointer; white-space:nowrap;
+  }
+  .subtab.active{background:var(--navy); color:#fff; border-color:var(--navy);}
+
+  .simplecard{
+    background:#fff; border-radius:16px; padding:13px 14px; margin-bottom:10px;
+    box-shadow:0 2px 8px rgba(11,37,69,0.07); border:1px solid #e7eef7; position:relative;
+  }
+  .simplecard.featured{border:2px solid var(--gold); background:var(--gold-bg);}
+  .simplecard h3{margin:0 26px 4px 0; font-size:.92rem;}
+  .simplecard p{margin:0; font-size:.78rem; color:var(--gray); line-height:1.4;}
+  .tagrow{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;}
+  .tagrow .metapill{background:var(--ice);}
+
+  .checkitem{
+    display:flex; align-items:center; gap:10px; background:#fff; border-radius:12px;
+    padding:10px 12px; margin-bottom:8px; border:1px solid #e7eef7;
+  }
+  .checkitem .name{flex:1; font-size:.85rem; cursor:pointer;}
+  .checkitem.checked .name{text-decoration:line-through; color:var(--gray);}
+  .checkitem .markpill{font-size:.63rem; color:var(--navy); background:var(--ice); padding:2px 7px; border-radius:999px;}
+  .groupheading{font-size:.74rem; text-transform:uppercase; letter-spacing:.04em; color:var(--gray); margin:16px 0 8px;}
+  .groupheading:first-child{margin-top:0;}
+
+  .roomcard{
+    display:flex; align-items:center; gap:10px; background:#fff; border-radius:14px;
+    padding:11px 13px; margin-bottom:8px; border:1px solid #e7eef7; font-size:.85rem; position:relative;
+  }
+  .roomcard .ic{font-size:1.2rem;}
+  .roomcard .roomnames{flex:1;}
+
+  .carcard{background:#fff; border-radius:14px; padding:12px 14px; margin-bottom:10px; border:1px solid #e7eef7; position:relative;}
+  .carcard h4{margin:0 50px 4px 0; font-size:.86rem;}
+  .carcard .names{font-size:.78rem; color:var(--gray); margin-bottom:6px;}
+
+  /* action icon row (edit/delete/drag) */
+  .actionrow{position:absolute; top:10px; right:10px; display:flex; gap:4px; z-index:4;}
+  .actionbtn{
+    width:28px; height:28px; border-radius:50%; border:none; background:var(--ice); color:var(--navy);
+    font-size:.82rem; display:flex; align-items:center; justify-content:center; cursor:pointer;
+  }
+  .actionbtn.del{background:#ffe8e8; color:var(--red);}
+  .drag-handle{
+    width:28px; height:28px; border-radius:50%; background:var(--ice); color:var(--gray);
+    display:flex; align-items:center; justify-content:center; cursor:grab; touch-action:none; font-size:.95rem;
+  }
+  .drag-handle:active{cursor:grabbing;}
+
+  .addbtn{
+    width:100%; padding:13px; border:2px dashed #b9cfe8; background:transparent; color:var(--navy);
+    border-radius:16px; font-size:.85rem; font-weight:700; cursor:pointer; margin:6px 0 16px;
+  }
+  .addbtn:active{background:#fff;}
+
+  .drag-ghost{position:fixed; z-index:999; pointer-events:none; opacity:.95; transform:scale(1.03) rotate(1deg); box-shadow:0 14px 34px rgba(11,37,69,.35); border-radius:var(--radius);}
+  .drag-source{opacity:.3;}
+
+  /* modal sheet */
+  .modal-overlay{
+    position:fixed; inset:0; max-width:480px; margin:0 auto; background:rgba(11,37,69,.45);
+    z-index:70; display:none; align-items:flex-end;
+  }
+  .modal-overlay.show{display:flex;}
+  .modal-sheet{
+    width:100%; max-height:86vh; overflow-y:auto; background:#fff; border-radius:22px 22px 0 0;
+    padding:10px 18px 22px; transform:translateY(100%); transition:transform .25s ease;
+  }
+  .modal-overlay.show .modal-sheet{transform:translateY(0);}
+  .modal-handle-bar{width:40px; height:4px; background:#dbe3ee; border-radius:4px; margin:4px auto 14px;}
+  .modal-sheet h3{margin:0 0 14px; font-size:1.05rem; color:var(--navy);}
+  .field{margin-bottom:12px;}
+  .field label{display:block; font-size:.74rem; font-weight:700; color:var(--navy); margin-bottom:5px;}
+  .field input[type=text], .field input[type=url], .field input[type=number], .field input[type=date], .field textarea{
+    width:100%; padding:10px 12px; border-radius:12px; border:1px solid #cdd9e8; font-size:.85rem; font-family:inherit;
+  }
+  .field textarea{min-height:64px; resize:vertical;}
+  .field.checkboxfield label{display:flex; align-items:center; gap:8px; font-weight:600;}
+  .field.checkboxfield input{width:18px; height:18px;}
+  .modal-actions{display:flex; gap:10px; margin-top:16px;}
+  .modal-actions button{flex:1; padding:12px; border-radius:14px; border:none; font-size:.88rem; font-weight:700; cursor:pointer;}
+  .btn-cancel{background:#eef1f5; color:var(--navy);}
+  .btn-save{background:var(--navy); color:#fff;}
+
+  .confirm-overlay{
+    position:fixed; inset:0; max-width:480px; margin:0 auto; background:rgba(11,37,69,.5);
+    z-index:80; display:none; align-items:center; justify-content:center; padding:30px;
+  }
+  .confirm-overlay.show{display:flex;}
+  .confirm-box{background:#fff; border-radius:18px; padding:20px; width:100%; text-align:center;}
+  .confirm-box p{font-size:.9rem; margin:0 0 16px;}
+  .confirm-actions{display:flex; gap:10px;}
+  .confirm-actions button{flex:1; padding:11px; border-radius:12px; border:none; font-weight:700; font-size:.85rem; cursor:pointer;}
+
+  .settingscard{background:#fff; border-radius:16px; padding:14px; margin-bottom:14px; border:1px solid #e7eef7; position:relative;}
+  .settingscard h3{margin:0 0 4px; font-size:.92rem;}
+  .settingscard p{margin:0; font-size:.78rem; color:var(--gray);}
+</style>
+</head>
+<body>
+
+<div class="snow" id="snow"></div>
+
+<div class="phone">
+  <header>
+    <h1>❄️ Winterurlaub-Guide</h1>
+    <p class="sub">Dänemark-Trip · <span id="tab-subtitle">Ausflüge &amp; Aktivitäten</span> · <span id="group-size-label">10</span> Personen</p>
+    <div class="pillrow">
+      <div class="pill" id="trip-dates-pill">📅 –</div>
+      <div class="pill">🧊 Saison: <span class="countdown" id="countdown">–</span></div>
+      <div class="pill" id="tab-count">📋 –</div>
+      <div class="pill" id="sync-pill">🟡 Lokal</div>
+    </div>
+  </header>
+
+  <main>
+    <section id="screen-ausfluege" class="screen active">
+    <div class="notice">
+      <b>💬 Mein Input zur Sortierung</b>
+      Standardmäßig in der Reihenfolge, die zuletzt per Drag &amp; Drop festgelegt wurde (anfangs nach Interessenten sortiert). Zieh Karten am ⠿-Griff um, um eure eigene Reihenfolge festzulegen – die ersten 3 gelten als Top 3. Neue Ausflüge kannst du unten hinzufügen, jede Karte lässt sich über ✏️ bearbeiten oder über 🗑️ löschen.
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="num" id="stat-top">–</div><div class="lbl">aktuell Platz 1</div></div>
+      <div class="stat"><div class="num" id="stat-count">–</div><div class="lbl">Ausflüge insgesamt</div></div>
+      <div class="stat"><div class="num" id="stat-closed">–</div><div class="lbl">als geschlossen markiert</div></div>
+    </div>
+
+    <div class="controls">
+      <div class="searchbar">
+        <input type="text" id="search" placeholder="Nach Ausflug oder Person suchen…">
+        <span>🔍</span>
+      </div>
+      <div class="chiprow">
+        <div class="chip active" data-filter="all">📋 Alle</div>
+        <div class="chip" data-filter="top3">🏆 Top 3</div>
+        <div class="chip" data-filter="indoor">🏠 Schlechtwetter</div>
+        <div class="chip" data-filter="free">🆓 Kostenlos</div>
+        <div class="chip" data-sort="az">🔤 A–Z</div>
+      </div>
+    </div>
+
+    <div id="list"></div>
+    <div class="emptystate" id="empty" style="display:none;">Keine Treffer – versuch's mit einem anderen Begriff 🔍❄️</div>
+    <button class="addbtn" onclick="openForm('ausfluege', null)">➕ Neuen Ausflug hinzufügen</button>
+    </section>
+
+    <section id="screen-abend" class="screen">
+      <div class="notice">
+        <b>💬 Mein Input</b>
+        Zieh Karten per ⠿ in eure Wunschreihenfolge. „Kinderpunsch + Kekse backen" (gelb) sind als Kombi-Tipp hervorgehoben.
+      </div>
+      <div id="abend-list"></div>
+      <button class="addbtn" onclick="openForm('abend', null)">➕ Neue Idee hinzufügen</button>
+    </section>
+
+    <section id="screen-essen" class="screen">
+      <div class="subtabs" id="essen-subtabs">
+        <div class="subtab active" data-sub="fruehstueck">🍳 Frühstück</div>
+        <div class="subtab" data-sub="silvester">🎆 Silvester</div>
+        <div class="subtab" data-sub="allgemein">✅ Allgemein</div>
+        <div class="subtab" data-sub="abendessen">🍽️ Abendessen</div>
+      </div>
+      <div id="essen-content"></div>
+    </section>
+
+    <section id="screen-mehr" class="screen">
+      <div class="notice">
+        <b>💬 Mein Input</b>
+        Hier könnt ihr Zimmer, Autos und die Eckdaten der Reise (Datum, Gruppengröße) direkt anpassen – das steuert auch Countdown und Fortschrittsbalken auf den anderen Seiten.
+      </div>
+      <div class="groupheading">⚙️ Reise-Einstellungen</div>
+      <div id="settings-card"></div>
+      <div class="groupheading">🛏️ Zimmeraufteilung</div>
+      <div id="rooms-list"></div>
+      <button class="addbtn" onclick="openForm('rooms', null)">➕ Zimmer hinzufügen</button>
+      <div class="groupheading">🚗 Autos</div>
+      <div id="cars-list"></div>
+      <button class="addbtn" onclick="openForm('cars', null)">➕ Auto hinzufügen</button>
+    </section>
+
+    <footer>
+      Mock-up erstellt am 07.12.2026 · Live-Bearbeitung für alle, die den Link öffnen (sofern Cloud-Sync eingerichtet ist) · Preise/Öffnungszeiten vor der Reise selbst prüfen.
+    </footer>
+  </main>
+
+  <nav class="bottomnav">
+    <button class="active" data-tab="ausfluege"><span class="ic">🏔️</span>Ausflüge</button>
+    <button data-tab="abend"><span class="ic">🌙</span>Abends</button>
+    <button data-tab="essen"><span class="ic">🍽️</span>Essen</button>
+    <button data-tab="mehr"><span class="ic">ℹ️</span>Mehr</button>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal-sheet" id="modalSheet">
+      <div class="modal-handle-bar"></div>
+      <h3 id="modalTitle">Bearbeiten</h3>
+      <div id="modalFields"></div>
+      <div class="modal-actions">
+        <button class="btn-cancel" id="modalCancel">Abbrechen</button>
+        <button class="btn-save" id="modalSave">Speichern</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="confirm-overlay" id="confirmOverlay">
+    <div class="confirm-box">
+      <p id="confirmMsg">Wirklich löschen?</p>
+      <div class="confirm-actions">
+        <button class="btn-cancel" id="confirmCancel">Abbrechen</button>
+        <button style="background:var(--red); color:#fff;" id="confirmOk">Löschen</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ====================================================================
+   FIREBASE-KONFIGURATION
+   Solange hier die Platzhalter stehen, läuft die App im LOKAL-MODUS
+   (nur auf diesem Gerät, über localStorage gespeichert).
+   Sobald du echte Werte aus der Firebase-Konsole einträgst, synct
+   die App automatisch live für alle, die den Link öffnen.
+==================================================================== */
+const firebaseConfig = {
+  apiKey: "AIzaSyCIMAVHrYM8nsEgGZW9-pkeSmWiBpT6NlU",
+  authDomain: "winterurlaub-guide.firebaseapp.com",
+  databaseURL: "https://winterurlaub-guide-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "winterurlaub-guide",
+  storageBucket: "winterurlaub-guide.firebasestorage.app",
+  messagingSenderId: "476431422410",
+  appId: "1:476431422410:web:0739a4e59cce4ac255b533"
+};
+const FIREBASE_CONFIGURED = !!(firebaseConfig.apiKey && !firebaseConfig.apiKey.includes("PASTE_HIER"));
+
+/* ====================================================================
+   STORE: einheitliche Datenschicht für Firebase ODER Lokal-Modus
+==================================================================== */
+let STORE_MODE = 'local';
+let fbDb = null, fbRef, fbOnValue, fbSet, fbUpdate, fbRemove, fbGet, fbChild;
+
+let LOCAL_DB = {};
+const localListeners = {};
+
+function loadLocalDB(){
+  try{ return JSON.parse(localStorage.getItem('wug_data_v1')) || {}; }catch(e){ return {}; }
+}
+function persistLocalDB(){ localStorage.setItem('wug_data_v1', JSON.stringify(LOCAL_DB)); }
+function getAtPath(obj, path){
+  return path.split('/').reduce((o,k)=> (o && o[k]!==undefined) ? o[k] : null, obj);
+}
+function setAtPath(obj, path, value){
+  const parts = path.split('/');
+  let cur = obj;
+  for(let i=0;i<parts.length-1;i++){
+    if(!cur[parts[i]] || typeof cur[parts[i]]!=='object') cur[parts[i]] = {};
+    cur = cur[parts[i]];
+  }
+  cur[parts[parts.length-1]] = value;
+}
+function removeAtPath(obj, path){
+  const parts = path.split('/');
+  let cur = obj;
+  for(let i=0;i<parts.length-1;i++){
+    if(!cur[parts[i]]) return;
+    cur = cur[parts[i]];
+  }
+  delete cur[parts[parts.length-1]];
+}
+function notifyLocal(path){ (localListeners[path]||[]).forEach(cb=>cb(getAtPath(LOCAL_DB,path))); }
+function notifyAncestors(path){
+  let p = path;
+  while(true){
+    notifyLocal(p);
+    const idx = p.lastIndexOf('/');
+    if(idx<0) break;
+    p = p.slice(0,idx);
+  }
+}
+function genId(){ return 'id_'+Date.now().toString(36)+Math.random().toString(36).slice(2,8); }
+
+const Store = {
+  listen(path, cb){
+    if(STORE_MODE==='firebase'){
+      fbOnValue(fbRef(fbDb, path), snap=>cb(snap.val()));
+    } else {
+      if(!localListeners[path]) localListeners[path] = [];
+      localListeners[path].push(cb);
+      cb(getAtPath(LOCAL_DB, path));
+    }
+  },
+  async set(path, value){
+    if(STORE_MODE==='firebase'){
+      await fbSet(fbRef(fbDb, path), value);
+    } else {
+      setAtPath(LOCAL_DB, path, value);
+      persistLocalDB();
+      notifyAncestors(path);
+    }
+  },
+  async update(path, value){
+    if(STORE_MODE==='firebase'){
+      await fbUpdate(fbRef(fbDb, path), value);
+    } else {
+      const cur = getAtPath(LOCAL_DB, path) || {};
+      setAtPath(LOCAL_DB, path, {...cur, ...value});
+      persistLocalDB();
+      notifyAncestors(path);
+    }
+  },
+  async remove(path){
+    if(STORE_MODE==='firebase'){
+      await fbRemove(fbRef(fbDb, path));
+    } else {
+      removeAtPath(LOCAL_DB, path);
+      persistLocalDB();
+      notifyAncestors(path);
+    }
+  },
+  async multiUpdate(updatesMap){
+    if(STORE_MODE==='firebase'){
+      await fbUpdate(fbRef(fbDb), updatesMap);
+    } else {
+      Object.entries(updatesMap).forEach(([p,v])=> setAtPath(LOCAL_DB, p, v));
+      persistLocalDB();
+      const notified = new Set();
+      Object.keys(updatesMap).forEach(p=>{
+        const top = p.split('/')[0];
+        if(!notified.has(top)){ notifyAncestors(top); notified.add(top); }
+      });
+    }
+  },
+  async getOnce(path){
+    if(STORE_MODE==='firebase'){
+      const snap = await fbGet(fbRef(fbDb, path));
+      return snap.exists() ? snap.val() : null;
+    } else {
+      return getAtPath(LOCAL_DB, path);
+    }
+  }
+};
+
+function toSortedArray(obj){
+  if(!obj) return [];
+  return Object.entries(obj).map(([id,v])=>({id, ...v})).sort((a,b)=>(a.order??0)-(b.order??0));
+}
+
+function setSyncPill(state){
+  const el = document.getElementById('sync-pill');
+  if(state==='live') el.textContent = '🟢 Live';
+  else if(state==='offline') el.textContent = '🔴 Offline';
+  else el.textContent = '🟡 Lokal';
+}
+
+/* ====================================================================
+   SEED-DATEN (werden nur beim allerersten Start in die Datenbank
+   geschrieben, falls dort noch nichts existiert)
+==================================================================== */
+function buildSeed(){
+  const a = (title,desc,meta,people,pros,cons,winter,tip,link,tags,closed)=>({title,desc,meta,people,pros,cons,winter,tip,link:link||null,tags:tags||[],closed:!!closed});
+  const ausfluege = [
+    a("Wandern in Nørborg / Naturpark Nordals","Zwei schöne, kostenlose Wanderrouten in direkter Nähe – ideal für einen aktiven Vormittag.",["🚗 30 Min","🆓 Kostenlos","🏃 Outdoor"],["Marc","Noah","Kathi","Samuel","Lasse","Carla"],["Kostenlos & spontan planbar","Winterlandschaft mit Nebel/Raureif ist fotogen","Gute Bewegung nach den Festtagsessen"],["Stark wetterabhängig (Regen/Matsch im Dezember)","Kurze Tageslichtzeit im Winter (~16 Uhr dunkel)","Festes, wasserdichtes Schuhwerk nötig"],"❄️ Früh starten wegen der kurzen Tageslichtzeit – gegen 14 Uhr sollte man zurück sein.","💡 Guter, lockerer Einstieg am ersten vollen Tag.",null,["free","outdoor"]),
+    a("Schloss Sonderburg","Historisches Schloss direkt in Sønderborg, gute Schlechtwetter-Option mit Städtebummel kombinierbar.",["🎟️ 16,00 €","🏠 Indoor"],["Marc","Samuel","Kathi","Carla (evtl.)","Noah (evtl.)"],["Indoor bei Schlechtwetter","Historische Ausstellung passt zur Winterstimmung","Gut mit Stadtbummel Sønderborg kombinierbar"],["Eintritt für alle fällig","Winter-Öffnungszeiten oft verkürzt – vorab prüfen","Nicht überall barrierefrei"],"❄️ Museen haben im Winter häufig kürzere Öffnungszeiten – online checken.","💡 Guter Kandidat für Tag 2, direkt mit „Tagestrip Sønderborg“ zusammenlegen.","https://msj.dk/soenderborg-slot/",["indoor"]),
+    a("Aqua Mundo (Center Parcs Nordborg)","Großes Spaßbad mit Rutschen im Center Parcs Nordborg – der Wetterunabhängig-Favorit.",["💶 50 €/Tageskarte","🚗 40 Min","🏠 Indoor"],["Lasse","Marc","Kathi","Carla"],["Komplett wetterunabhängig – ideal im Winter","Warmes Wasser & Rutschen für Groß und Klein","Vor Ort auch Bowling/Minigolf als Ergänzung"],["Für 4+ Leute ordentlicher Kostenpunkt","An Feiertagen oft sehr voll","Anreise & Parken am Center Parcs extra einplanen"],"❄️ Gerade im Winter sehr beliebt – Tickets vorab sichern.","💡 Perfekter Plan B für einen Regentag.",null,["indoor"]),
+    a("Stadttrip mit Weihnachtsmarkt in Flensburg","Städtetrip mit Altstadt, Hafen und (geplant) Weihnachtsmarkt in Flensburg.",["🚗 1 h","⚠️ Timing prüfen"],["Marc","Lasse","Samuel","Carla"],["Flensburg lohnt auch ohne Markt (Altstadt, Hafen)","Gemütlicher Städtetrip mit Shopping-Option","Gute Anbindung, einfache Anreise"],["⚠️ Weihnachtsmärkte laufen meist nur bis ca. 23.12.","An Feiertagen evtl. Geschäfte geschlossen","Parkplatzsuche in der Innenstadt"],"❄️ Marktdatum vorher gegenchecken.","💡 Eher als normalen Stadtbummel einplanen statt als „Weihnachtsmarkt“-Trip.",null,[]),
+    a("Honigkuchenstadt (Christiansfeld)","UNESCO-Altstadt, die im Dezember besonders weihnachtlich geschmückt ist.",["🚗 1 h","🏛️ UNESCO"],["Samuel","Kathi","Noah"],["Im Dezember besonders schön geschmückt","UNESCO-Weltkulturerbe mit besonderer Architektur","Überschaubare Größe – gut für einen halben Tag"],["Eher ruhiger Ort, wenig „Action“","Manche Läden an Feiertagen evtl. zu","1h Fahrt nur für einen Spaziergang"],"❄️ Genau zur Weihnachtszeit der Grund, warum sich der Ort lohnt.","💡 Schöner Gegenpol zu den aktiveren Programmpunkten.","https://www.dansk.de/jutland/christiansfeld/",[]),
+    a("Spaziergang zum kleinen Hafen (Mommark)","Kurzer Fußweg zu einem kleinen, idyllischen Hafen in der Nähe.",["🚶 20 Min","🆓 Kostenlos"],["Samuel","Kathi","Carla"],["Kostenlos und spontan machbar","Kurze Strecke, auch bei wenig Zeit","Schöne Winterluft & Hafenatmosphäre"],["Bei Sturm/Regen unangenehm","Im Winter oft wenig am Hafen geöffnet","Landschaftlich eher schlicht"],"❄️ Warm anziehen – am Wasser ist es oft windiger als gedacht.","💡 Ideal als kurze Verschnaufpause zwischendurch.","https://maps.app.goo.gl/7PUCP4LyMJPz7wfVA",["free","outdoor"]),
+    a("Tagestrip nach Odense (kombinierbar mit Schloss Egeskov)","Tagesausflug mit Fähre nach Odense, kombinierbar mit dem Wasserschloss Egeskov.",["🚗⛴️ 1,5–2 h","💶 ~45 €/Auto"],["Lasse","Samuel"],["Viel an einem Ort (Domkirche, Altstadt, Museen)","Gut mit Schloss Egeskov kombinierbar","Auch im Winter genug drinnen zu entdecken"],["Langer Reisetag (3–4 h unterwegs)","Fährkosten zusätzlich","Museen im Winter evtl. kürzere Öffnungszeiten"],"❄️ Als Kombi-Tagestour früh starten.","💡 Lohnt sich vor allem in Kombination mit Egeskov.",null,[]),
+    a("Morgentlicher Spaziergang am Strand","Lockerer Morgenspaziergang am Strand, wenn das Wetter mitspielt.",["🕘 9–10 Uhr","🆓 Kostenlos"],["Samuel","Carla"],["Kostenlos, kurz und entspannt","Winter-Strandstimmung oft fast menschenleer","Guter, ruhiger Start in den Tag"],["Komplett wetterabhängig","Im Winter kalt und windig am Meer","Nichts für Langschläfer"],"❄️ Mütze & Handschuhe nicht vergessen.","💡 Spontan je nach Wetterlage entscheiden.",null,["free","outdoor"]),
+    a("Joggen (wenn es nicht glatt ist)","Lauf-Einheit am Morgen für alle, die die innere Uhr im Urlaub nicht abschalten können.",["🏃 Morgens","🆓 Kostenlos"],["Carla","Kathi"],["Hält den Kreislauf in Schwung","Keine Kosten, keine Planung nötig","Schöne Umgebung zum Laufen"],["Bei Glätte/Frost Verletzungsrisiko","Nicht für die ganze Gruppe attraktiv","Frühes Aufstehen im Urlaub nötig"],"❄️ Glätte-Check am Morgen Pflicht.","💡 Nur für die Frühaufsteher, Rest der Gruppe schläft weiter.",null,["free","outdoor"]),
+    a("Schloss Egeskov (auch separat möglich)","Eines der besterhaltenen Wasserschlösser Europas – eigenständig oder kombiniert mit Odense.",["⛴️ 1,5 h","🏠 Indoor"],["Samuel"],["Eines der besterhaltenen Wasserschlösser Europas","Beeindruckende Kulisse auch im Winter","Innenbereiche bei fast jedem Wetter"],["Außenbereiche im Winter weniger reizvoll","Weite Anfahrt nur für einen Programmpunkt","Winter-Öffnungszeiten eingeschränkt"],"❄️ Eher auf Schloss & Museen fokussieren.","💡 Ergibt am meisten Sinn in Kombination mit Odense.","https://egeskov.dk/de",["indoor"]),
+    a("Koldinghus (alte Königsburg)","Historische Königsburg mit Kultur- und Kunstmuseum in Kolding.",["🎟️ 17,00 €","🏠 Indoor"],["Samuel"],["Indoor bei Schlechtwetter","Burg + Kultur-/Kunstmuseum in einem Ticket","Direkt mit Kolding-Stadtbesuch kombinierbar"],["Bisher nur 1 Interessent","Eintritt für die ganze Gruppe","Allein zu wenig Programm für die Anfahrt"],"❄️ Gute Schlechtwetter-Option am Kolding-Tag.","💡 Am besten mit „Trip nach Kolding“ zusammen planen.","https://denkongeligesamling.dk/koldinghus/",["indoor"]),
+    a("Trip nach Kolding","Charmante Altstadt, gut kombinierbar mit Koldinghus und dem Weihnachtsmarkt.",["🚗 1 h 20 Min"],["Samuel"],["Kombinierbar mit Koldinghus und Markt","Historische Altstadt","Gute Infrastruktur (Cafés, Geschäfte)"],["Bisher nur 1 Interessent","Mit Koldinghus + Markt ggf. langer Tag","Gleiches Weihnachtsmarkt-Timing-Risiko wie Flensburg"],"❄️ Als Kombi-Tag sinnvoller als einzeln.","💡 Nur als Kombi-Paket mit Koldinghus einplanen.","https://maps.app.goo.gl/66C3Sn2Jt8ULFcQ36",[]),
+    a("Kolding Weihnachtsmarkt","Weihnachtsmarkt in der Koldinger Altstadt – Timing im Reisezeitraum prüfen.",["⚠️ Timing prüfen"],["Samuel"],["Schöne Altstadtkulisse auch ohne Markt","Gut mit Kolding/Koldinghus kombinierbar","Zentrale Lage"],["⚠️ Markt zum Reisezeitraum wahrscheinlich vorbei","Bisher nur 1 Interessent","Dopplung mit Flensburg-Markt-Idee"],"❄️ Marktdauer vorab prüfen.","💡 Eher Teil des Kolding-Kombitages.","https://www.tripadvisor.de/Attraction_Review-g227599-d547636-Reviews-Downtown_Kolding-Kolding_South_Jutland_Jutland.html",[]),
+    a("Fun Bowling Sønderborg","Größtes Bowlingcenter Südjütlands in der Damgade in Sønderborg.",["🏠 Indoor"],["Marc"],["Wetterunabhängig","Lockeres Gruppenerlebnis","Gute Ausstattung"],["Bisher nur 1 Interessent","Zusätzliche Kosten pro Bahn/Person","Eher kurzes Programm (2–3h)"],"❄️ Guter kurzer Abendfüller.","💡 Gut mit dem Schlossbesuch kombinierbar.",null,["indoor"]),
+    a("escapezone: Lasertag, Escape Room & Paintball","Lasertag, Escape Room und Paintball an einem Standort, ca. 2h entfernt.",["🚗 2 h","💶 variabel"],["Samuel"],["Abwechslungsreich – drei Aktivitäten","Gute Teambuilding-Erfahrung","Lasertag/Escape Room wetterunabhängig"],["Bisher nur 1 Interessent","Paintball draußen im Winter kalt","Preise bei größerer Gruppe können steigen"],"❄️ Lasertag/Escape Room als Indoor-Variante bevorzugen.","💡 Lohnt sich, nochmal nachzufragen.","https://escapezone.dk/privat-priser/",["indoor"]),
+    a("Trip nach Tondern","Eine der ältesten Grenzstädte Dänemarks mit historischem Flair.",["🚗 1 h"],["Samuel"],["Historischer Charme","Überschaubarer, entspannter Tagesausflug","Gute Ergänzung zu anderen Stadttrips"],["Bisher nur 1 Interessent","Im Winter evtl. wenig los","Inhaltlich ähnlich zu anderen Stadttrips"],"❄️ Kleine Stadt – im Winter schnell „durch“.","💡 Kandidat zum Streichen/Zusammenlegen mit Kolding.","https://maps.app.goo.gl/s94bYfEV66bRd4Y48",[]),
+    a("Legoland","Dänemarks bekannter Freizeitpark – im Winter allerdings meist im Saison-Schlaf.",["🚗 1 h 50 Min","🎟️ 40 €","⚠️ Saisonpark"],["Samuel"],["Highlight für Lego-Fans","Viel Programm unter einem Dach","Teilweise Indoor-Bereiche"],["⚠️ Im Winter (ca. Jan.–März) meist geschlossen","Hoher Preis bei bisher nur 1 Interessent","Weiteste Anfahrt der Liste"],"❄️ Sehr wahrscheinlich im Dezember/Januar geschlossen – vorab prüfen.","💡 Eher streichen oder für Sommerurlaub aufheben.","https://www.legoland.dk/de/?",[]),
+    a("Tirpitz-Museum (Blåvand)","Unterirdisches Museum zu Atlantikwall und Bernstein bei Blåvand – architektonisch beeindruckend.",["🚗 2 h","🎟️ ~23 €","🏠 Indoor"],["Samuel"],["Komplett unterirdisch/indoor – perfekt im Winter","Spannendes, ungewöhnliches Thema","Architektonisch beeindruckend"],["Mit 2h Anfahrt am weitesten entfernt","Bisher nur 1 Interessent","Kompletter Tag nötig"],"❄️ Sehr gut als Schlechtwetter-Ganztagesausflug.","💡 Unterschätzter Geheimtipp.","https://tirpitz.dk/de/",["indoor"]),
+    a("Tagestrip nach Sønderborg","Kurzer Ausflug in die Stadt Sønderborg, gut kombinierbar mit dem Schlossbesuch.",["🚗 25 Min"],[],["Sehr kurze Anfahrt","Gut mit Schloss Sonderburg kombinierbar","Flexibel auch kurzfristig machbar"],["Noch keine Interessenten eingetragen","Ohne Programm recht „leer“","Macht als reiner Ortsbesuch wenig her"],"❄️ Eher als Rahmen für den Schlossbesuch nutzen.","💡 Am besten direkt mit „Schloss Sonderburg“ zusammenlegen.",null,[]),
+    a("Brauereitour Flensburg","Tour durch die Flens-Brauerei – im Reisezeitraum leider nicht möglich.",["⚠️ Geschlossen 24.12.–7.1."],[],["Spannende Einblicke in die Brauerei","Verkostung inklusive","Beliebtes, bekanntes Ausflugsziel"],["⚠️ Während des gesamten Reisezeitraums geschlossen","Dadurch aktuell nicht umsetzbar","Keine bekannte Alternative am selben Ort"],"❄️ Fällt für diesen Urlaub automatisch weg.","💡 Für einen anderen Urlaubszeitraum vormerken.",null,[],true),
+  ];
+  const abend = [
+    {title:"Quizabend", note:"Klassischer Interaktionsabend – jeder kann mitmachen.", tags:["👥 Ganze Gruppe"]},
+    {title:"Clocky", note:"Lockerer Spieleabend-Klassiker.", tags:["🎲 Spiel"]},
+    {title:"Saunaabend", note:"Marc macht den Aufguss – inklusive Gesichtsmasken, Peeling und Princess-Treatment.", tags:["🧖 Entspannung"]},
+    {title:"Nachtwanderung", note:"Abendlicher Spaziergang in der Dunkelheit.", tags:["🌙 Outdoor","🔦 Stirnlampe"]},
+    {title:"Pokern (ohne Geld)", note:"Lasse zieht sich aus 😄", tags:["🎲 Spiel"]},
+    {title:"Kinderpunsch selber machen", note:"Mit Teebeuteln und Säften – gehört mit „Kekse backen“ zusammen.", tags:["✨ Kombi-Tipp"], featured:true},
+    {title:"Kekse zusammen backen", note:"Gemeinsamer Back-/Bastelabend, besonders weihnachtlich.", tags:["✨ Kombi-Tipp"], featured:true},
+    {title:"Gemeinsam Twitch „TimGioh“ schauen", note:"", tags:["📺 Chillig"]},
+    {title:"Clash Royal Turnier", note:"", tags:["📱 Handy-Game"]},
+    {title:"Clocky mit Samuel als Erzähler", note:"Nur wenn Amir live dazugeschaltet wird.", tags:["📶 Braucht Amir live"]},
+    {title:"Der große Seven Wonders Abend", note:"Mit 3 von 4 DLCs 💙 – nur blaue Karten.", tags:["🎲 Strategiespiel"]},
+    {title:"Joko gegen Klaas – Das Duell um die Welt", note:"Brettspiel, für die ganze Gruppe.", tags:["👥 Ganze Gruppe"]},
+    {title:"Habich-Filmabend: Oppenheimer & Nürnberg", note:"Start exakt 22:04:12 Uhr, dann Punkt 12 Uhr „die Atombombe“ 💣.", tags:["⏰ Timing wichtig"]},
+    {title:"Wii Turnier Abend", note:"", tags:["🎮 Spiel"]},
+  ];
+  const silvester = [
+    {letter:"a)", title:"Fondue / Hot Pot", note:"Gemütlich, aber bei 10 Personen braucht's mehrere Töpfe/Rechauds."},
+    {letter:"b)", title:"Tacos (Hackfleisch, Pulled Chicken oder Gemüse)", note:"Buffet-Charakter – deckt mehrere Geschmäcker gleichzeitig ab."},
+    {letter:"c)", title:"Deftige Gulaschsuppe", note:"Sonderwunsch: Lasse bekommt Brot ohne alles."},
+    {letter:"d)", title:"Essen gehen?", note:"Entspannt, aber an Silvester oft ausgebucht/teuer."},
+    {letter:"e)", title:"Hotdogs mit Würstchen im kalten Wasser", note:"Minimaler Aufwand."},
+    {letter:"f)", title:"Crepes als Nachtisch", note:"Noahs Vorschlag – süßer Abschluss."},
+    {letter:"g)", title:"Curryking", note:"Schnelle Hausmannskost."},
+    {letter:"H)", title:"Volles Menü: Fleischgericht + Beilagen + Salat + Brot + Nachtisch", note:"Meister Aufwand, aber für fast jeden etwas dabei."},
+  ];
+  const allgemein = [
+    {t:"🥦 Gemüse bei Hauptmahlzeiten", n:"Flexibel sonst, aber bei Hauptmahlzeiten gewünscht."},
+    {t:"🍖 Restfleisch an Lasse", n:"Fleisch, das sonst weg müsste, bitte an Lasse."},
+    {t:"🍽️ Evtl. 1 Restaurant-Abend", n:"Tage für Marc/Lasse/Carla neu verteilen, gut mit Städtetrip kombinierbar."},
+    {t:"🥔 Kartoffeln einplanen", n:"Grundzutat auf die Liste."},
+    {t:"🍕 Pizza selber machen (?)", n:"Fertigteig kaufen und frei belegen."},
+  ];
+  const fruehstueck = [
+    {name:"Nougat Bits", group:"Süß", mark:"dunkel markiert im Board"},
+    {name:"Nutella", group:"Süß", mark:"dunkel markiert im Board"},
+    {name:"Müsli mit Joghurt", group:"Süß"},
+    {name:"Toast + Brot", group:"Süß"},
+    {name:"Blätterteig (?)", group:"Süß"},
+    {name:"Eier", group:"Herzhaft"},
+    {name:"Wurst und Brötchen/Brot", group:"Herzhaft"},
+    {name:"Käse (Scheiben, Brie o.ä.)", group:"Herzhaft"},
+    {name:"Frisches Obst", group:"Obst & Gesund"},
+    {name:"Heidelbeeren", group:"Obst & Gesund"},
+    {name:"Walnüsse", group:"Obst & Gesund"},
+    {name:"Apfel", group:"Obst & Gesund"},
+    {name:"TK Blaubeeren", group:"Obst & Gesund", mark:"blau markiert im Board"},
+    {name:"Haferflocken", group:"Obst & Gesund"},
+    {name:"Skyr", group:"Obst & Gesund"},
+  ];
+  const rooms = [["Marc","Carla"],["Noah","Kathi"],["Arne","Lea"],["Jan","Hendrik"],["Samuel","Lasse"]];
+  const cars = [
+    {driver:"Noah-Auto", seats:6, names:["Noah","Kathi"], note:"Board nennt nur 2 von 6 Namen – bitte ergänzen."},
+    {driver:"Lasse-Auto", seats:4, names:["Lasse","Marc","Carla"], note:"Board nennt 3 von 4 Namen – 1 Platz offen."},
+  ];
+
+  const toObj = (arr, mapFn) => {
+    const o = {};
+    arr.forEach((item,i)=>{ o[genId()+'_'+i] = {...(mapFn?mapFn(item):item), order:i}; });
+    return o;
+  };
+
+  return {
+    ausfluege: toObj(ausfluege),
+    abend: toObj(abend),
+    essen: {
+      silvester: toObj(silvester),
+      allgemein: toObj(allgemein),
+      fruehstueck: toObj(fruehstueck),
+      abendessenNote: {text:"Der aktuelle Essensplan steht laut Board in einem zweiten Dokument, das hier nicht vorliegt. Sobald verfügbar, hier verlinken bzw. einfügen."}
+    },
+    mehr: {
+      rooms: toObj(rooms, r=>({names:r})),
+      cars: toObj(cars)
+    },
+    settings: {tripStart:"2026-12-24", tripEnd:"2027-01-07", groupSize:10}
+  };
+}
+
+async function seedIfEmpty(){
+  const existing = await Store.getOnce('ausfluege');
+  if(existing) return;
+  const seed = buildSeed();
+  await Store.set('ausfluege', seed.ausfluege);
+  await Store.set('abend', seed.abend);
+  await Store.set('essen/silvester', seed.essen.silvester);
+  await Store.set('essen/allgemein', seed.essen.allgemein);
+  await Store.set('essen/fruehstueck', seed.essen.fruehstueck);
+  await Store.set('essen/abendessenNote', seed.essen.abendessenNote);
+  await Store.set('mehr/rooms', seed.mehr.rooms);
+  await Store.set('mehr/cars', seed.mehr.cars);
+  await Store.set('settings', seed.settings);
+}
+
+/* ====================================================================
+   SORTABLE (Pointer-Events, kein Drittanbieter)
+==================================================================== */
+function makeSortable(container, onReorder){
+  if(container.dataset.sortableBound) return;
+  container.dataset.sortableBound = '1';
+  let ghost=null, sourceEl=null, pointerId=null, offsetX=0, offsetY=0;
+
+  container.addEventListener('pointerdown', (e)=>{
+    const handle = e.target.closest('.drag-handle');
+    if(!handle) return;
+    const item = handle.closest('.sortable-item');
+    if(!item || item.parentElement!==container) return;
+    e.preventDefault();
+    e.stopPropagation();
+    sourceEl = item;
+    pointerId = e.pointerId;
+    const rect = item.getBoundingClientRect();
+    offsetX = e.clientX - rect.left;
+    offsetY = e.clientY - rect.top;
+
+    ghost = item.cloneNode(true);
+    ghost.classList.add('drag-ghost');
+    ghost.style.width = rect.width+'px';
+    ghost.style.left = rect.left+'px';
+    ghost.style.top = rect.top+'px';
+    document.body.appendChild(ghost);
+    sourceEl.classList.add('drag-source');
+
+    function onMove(ev){
+      if(ev.pointerId!==pointerId) return;
+      ghost.style.left = (ev.clientX-offsetX)+'px';
+      ghost.style.top = (ev.clientY-offsetY)+'px';
+      const siblings = [...container.children].filter(c=>c!==sourceEl);
+      for(let i=0;i<siblings.length;i++){
+        const sib = siblings[i];
+        const r = sib.getBoundingClientRect();
+        const mid = r.top + r.height/2;
+        if(ev.clientY < mid){
+          if(sib.previousElementSibling!==sourceEl) container.insertBefore(sourceEl, sib);
+          return;
+        }
+        if(i===siblings.length-1){
+          if(sib.nextElementSibling!==sourceEl) container.insertBefore(sourceEl, sib.nextSibling);
+        }
+      }
+    }
+    function onUp(ev){
+      if(ev.pointerId!==pointerId) return;
+      document.removeEventListener('pointermove', onMove);
+      document.removeEventListener('pointerup', onUp);
+      ghost.remove();
+      sourceEl.classList.remove('drag-source');
+      const newOrderIds = [...container.children].map(c=>c.dataset.id).filter(Boolean);
+      onReorder(newOrderIds);
+      sourceEl=null; ghost=null;
+    }
+    document.addEventListener('pointermove', onMove);
+    document.addEventListener('pointerup', onUp);
+  });
+}
+
+async function persistOrder(collectionPath, orderedIds){
+  const updates = {};
+  orderedIds.forEach((id,idx)=>{ updates[`${collectionPath}/${id}/order`] = idx; });
+  await Store.multiUpdate(updates);
+}
+
+/* ====================================================================
+   MODAL / CONFIRM
+==================================================================== */
+function showModal(){ document.getElementById('modalOverlay').classList.add('show'); }
+function hideModal(){ document.getElementById('modalOverlay').classList.remove('show'); }
+document.getElementById('modalCancel').addEventListener('click', hideModal);
+document.getElementById('modalOverlay').addEventListener('click', e=>{ if(e.target.id==='modalOverlay') hideModal(); });
+
+function confirmDialog(message){
+  return new Promise(resolve=>{
+    const ov = document.getElementById('confirmOverlay');
+    document.getElementById('confirmMsg').textContent = message;
+    ov.classList.add('show');
+    const ok = document.getElementById('confirmOk');
+    const cancel = document.getElementById('confirmCancel');
+    function cleanup(result){
+      ov.classList.remove('show');
+      ok.removeEventListener('click', onOk);
+      cancel.removeEventListener('click', onCancel);
+      resolve(result);
+    }
+    function onOk(){ cleanup(true); }
+    function onCancel(){ cleanup(false); }
+    ok.addEventListener('click', onOk);
+    cancel.addEventListener('click', onCancel);
+  });
+}
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(()=>t.classList.remove('show'), 2200);
+}
+
+/* ====================================================================
+   SCHEMAS für das generische Formular
+==================================================================== */
+const SCHEMAS = {
+  ausfluege: [
+    {key:'title', label:'Titel', type:'text'},
+    {key:'desc', label:'Kurzbeschreibung', type:'text'},
+    {key:'meta', label:'Meta-Infos (Komma-getrennt, z.B. 🚗 30 Min, 🆓 Kostenlos)', type:'text', list:'comma'},
+    {key:'people', label:'Interessenten (Komma-getrennt)', type:'text', list:'comma'},
+    {key:'pros', label:'Vorteile (eine pro Zeile)', type:'textarea', list:'lines'},
+    {key:'cons', label:'Nachteile (eine pro Zeile)', type:'textarea', list:'lines'},
+    {key:'winter', label:'Winter-Hinweis', type:'text'},
+    {key:'tip', label:'Mein Tipp', type:'text'},
+    {key:'link', label:'Link (optional)', type:'url'},
+    {key:'tags', label:'Filter-Tags (optional: indoor, free)', type:'text', list:'comma'},
+    {key:'closed', label:'Aktuell geschlossen / nicht verfügbar', type:'checkbox'},
+  ],
+  abend: [
+    {key:'title', label:'Titel', type:'text'},
+    {key:'note', label:'Notiz', type:'text'},
+    {key:'tags', label:'Tags (Komma-getrennt)', type:'text', list:'comma'},
+    {key:'featured', label:'Besonders hervorheben', type:'checkbox'},
+  ],
+  silvester: [
+    {key:'letter', label:'Kürzel (z.B. a) )', type:'text'},
+    {key:'title', label:'Titel', type:'text'},
+    {key:'note', label:'Notiz', type:'text'},
+  ],
+  allgemein: [
+    {key:'t', label:'Titel (gerne mit Emoji)', type:'text'},
+    {key:'n', label:'Notiz', type:'text'},
+  ],
+  fruehstueck: [
+    {key:'name', label:'Artikel', type:'text'},
+    {key:'group', label:'Kategorie (bestehend oder neu)', type:'text'},
+    {key:'mark', label:'Markierung (optional)', type:'text'},
+  ],
+  rooms: [
+    {key:'names', label:'Namen (Komma-getrennt)', type:'text', list:'comma'},
+  ],
+  cars: [
+    {key:'driver', label:'Bezeichnung (z.B. Noah-Auto)', type:'text'},
+    {key:'seats', label:'Sitzplätze', type:'number'},
+    {key:'names', label:'Mitfahrer (Komma-getrennt)', type:'text', list:'comma'},
+    {key:'note', label:'Notiz', type:'text'},
+  ],
+  settings: [
+    {key:'tripStart', label:'Reisebeginn', type:'date'},
+    {key:'tripEnd', label:'Reiseende', type:'date'},
+    {key:'groupSize', label:'Gruppengröße', type:'number'},
+  ],
+};
+const COLLECTION_PATHS = {
+  ausfluege:'ausfluege', abend:'abend', silvester:'essen/silvester', allgemein:'essen/allgemein',
+  fruehstueck:'essen/fruehstueck', rooms:'mehr/rooms', cars:'mehr/cars'
+};
+
+function fieldToText(val, listType){
+  if(listType==='comma') return (val||[]).join(', ');
+  if(listType==='lines') return (val||[]).join('\n');
+  return val!=null ? val : '';
+}
+function textToField(text, listType){
+  if(listType==='comma') return text.split(',').map(s=>s.trim()).filter(Boolean);
+  if(listType==='lines') return text.split('\n').map(s=>s.trim()).filter(Boolean);
+  return text;
+}
+
+function fieldHTML(f, item){
+  const val = item ? item[f.key] : undefined;
+  if(f.type==='checkbox'){
+    const checked = val ? 'checked' : '';
+    return `<div class="field checkboxfield"><label><input type="checkbox" id="field_${f.key}" ${checked}> ${f.label}</label></div>`;
+  }
+  const textVal = f.list ? fieldToText(val, f.list) : (val!=null?val:'');
+  if(f.type==='textarea'){
+    return `<div class="field"><label>${f.label}</label><textarea id="field_${f.key}">${escapeHtml(textVal)}</textarea></div>`;
+  }
+  return `<div class="field"><label>${f.label}</label><input type="${f.type}" id="field_${f.key}" value="${escapeHtml(String(textVal))}"></div>`;
+}
+function escapeHtml(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function readField(f){
+  const el = document.getElementById('field_'+f.key);
+  if(f.type==='checkbox') return el.checked;
+  if(f.type==='number') return parseFloat(el.value)||0;
+  const raw = el.value;
+  return f.list ? textToField(raw, f.list) : raw;
+}
+
+let currentArrays = { ausfluege:[], abend:[], silvester:[], allgemein:[], fruehstueck:[], rooms:[], cars:[] };
+
+function openForm(type, existingItem){
+  const schema = SCHEMAS[type];
+  document.getElementById('modalTitle').textContent = existingItem ? 'Bearbeiten' : 'Neu hinzufügen';
+  document.getElementById('modalFields').innerHTML = schema.map(f=>fieldHTML(f, existingItem)).join('');
+  showModal();
+  document.getElementById('modalSave').onclick = async ()=>{
+    const values = {};
+    schema.forEach(f=> values[f.key] = readField(f));
+    const path = COLLECTION_PATHS[type];
+    if(existingItem){
+      await Store.update(`${path}/${existingItem.id}`, values);
+      showToast('✅ Gespeichert');
+    } else {
+      const arr = currentArrays[type] || [];
+      const nextOrder = arr.length ? Math.max(...arr.map(i=>i.order??0))+1 : 0;
+      values.order = nextOrder;
+      await Store.set(`${path}/${genId()}`, values);
+      showToast('✅ Hinzugefügt');
+    }
+    hideModal();
+  };
+}
+
+async function deleteItem(type, item, label){
+  const ok = await confirmDialog(`"${label}" wirklich löschen?`);
+  if(!ok) return;
+  await Store.remove(`${COLLECTION_PATHS[type]}/${item.id}`);
+  showToast('🗑️ Gelöscht');
+}
+
+/* ====================================================================
+   AUSFLÜGE
+==================================================================== */
+let SETTINGS = {tripStart:"2026-12-24", tripEnd:"2027-01-07", groupSize:10};
+
+function initials(name){
+  return (name||'').replace(/\(.*?\)/g,'').trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
+}
+
+function ausflugCardHTML(item, top3Ids, draggable){
+  const count = (item.people||[]).length;
+  const pct = Math.min(100, Math.round((count/(SETTINGS.groupSize||10))*100));
+  const isTop3 = top3Ids.includes(item.id) && !item.closed;
+  const idx = top3Ids.indexOf(item.id);
+  const medals = {0:"🥇",1:"🥈",2:"🥉"};
+  const rankLabel = isTop3 ? medals[idx] : "";
+  const metaHTML = (item.meta||[]).map(m=>`<div class="metapill ${m.startsWith('⚠️')?'warnpill':''}">${m}</div>`).join('');
+  const avatars = (item.people||[]).slice(0,5).map(p=>`<div class="avatar" title="${p}">${initials(p)}</div>`).join('');
+  const peopleNames = (item.people||[]).length ? item.people.join(', ') : 'Noch niemand eingetragen';
+
+  return `
+  <div class="card sortable-item ${isTop3?'top3':''} ${item.closed?'closed':''}" data-id="${item.id}">
+    <div class="cardhead" onclick="toggleCard('${item.id}')">
+      <div class="actionrow">
+        ${draggable?`<div class="drag-handle">⠿</div>`:''}
+        <button class="actionbtn" onclick="event.stopPropagation(); editAusflug('${item.id}')">✏️</button>
+        <button class="actionbtn del" onclick="event.stopPropagation(); deleteAusflug('${item.id}')">🗑️</button>
+      </div>
+      ${isTop3?`<div class="ribbon">🏆 TOP 3</div>`:''}
+      <div class="toprow">
+        <div class="rankbadge">${rankLabel || '#'+'•'}</div>
+        <div class="titlewrap">
+          <h3>${item.title||''}</h3>
+          <div class="desc">${item.desc||''}</div>
+        </div>
+        <div class="chev">▾</div>
+      </div>
+      <div class="metapills">${metaHTML}</div>
+      <div class="peoplerow">
+        ${avatars}
+        <span class="peoplenames">${peopleNames}</span>
+        <span class="countbadge">${count}/${SETTINGS.groupSize||10} 👤</span>
+      </div>
+      <div class="bar"><i style="width:${pct}%"></i></div>
+    </div>
+    <div class="details">
+      <h4>Vor- &amp; Nachteile</h4>
+      <div class="proscons">
+        <div class="col pro"><ul>${(item.pros||[]).map(p=>`<li>${p}</li>`).join('')}</ul></div>
+        <div class="col con"><ul>${(item.cons||[]).map(c=>`<li>${c}</li>`).join('')}</ul></div>
+      </div>
+      ${item.winter?`<div class="winterbox">${item.winter}</div>`:''}
+      ${item.tip?`<div class="tipbox">${item.tip}</div>`:''}
+      ${item.link?`<a class="linkbtn" href="${item.link}" target="_blank" rel="noopener">🔗 Mehr Infos / Website</a>`:''}
+    </div>
+  </div>`;
+}
+
+let currentFilter='all', currentSort='rank', searchTerm='';
+
+function renderAusfluege(){
+  const list = document.getElementById('list');
+  const empty = document.getElementById('empty');
+  const all = currentArrays.ausfluege;
+  const top3Ids = all.slice().sort((a,b)=>(a.order??0)-(b.order??0)).slice(0,3).map(i=>i.id);
+
+  let items = [...all];
+  if(currentFilter==='top3') items = items.filter(i=>top3Ids.includes(i.id) && !i.closed);
+  if(currentFilter==='indoor') items = items.filter(i=>(i.tags||[]).includes('indoor'));
+  if(currentFilter==='free') items = items.filter(i=>(i.tags||[]).includes('free'));
+  if(searchTerm){
+    const s = searchTerm.toLowerCase();
+    items = items.filter(i => (i.title||'').toLowerCase().includes(s) || (i.people||[]).join(' ').toLowerCase().includes(s));
+  }
+  const draggable = currentSort==='rank' && currentFilter==='all' && !searchTerm;
+  if(currentSort==='az') items.sort((a,b)=>(a.title||'').localeCompare(b.title||'','de'));
+  else items.sort((a,b)=>(a.order??0)-(b.order??0));
+
+  if(items.length===0){ list.innerHTML=''; empty.style.display='block'; }
+  else {
+    empty.style.display='none';
+    list.innerHTML = items.map(i=>ausflugCardHTML(i, top3Ids, draggable)).join('');
+    if(draggable){
+      list.dataset.sortableBound = '';
+      makeSortable(list, (ids)=> persistOrder('ausfluege', ids));
+    }
+  }
+
+  document.getElementById('stat-top').textContent = all.length ? '🥇 '+(all.find(i=>i.id===top3Ids[0])?.title||'–').slice(0,14) : '–';
+  document.getElementById('stat-count').textContent = all.length;
+  document.getElementById('stat-closed').textContent = all.filter(i=>i.closed).length;
+}
+
+function toggleCard(id){
+  const el = document.querySelector(`#list .card[data-id="${id}"]`);
+  if(el) el.classList.toggle('open');
+}
+function editAusflug(id){ openForm('ausfluege', currentArrays.ausfluege.find(i=>i.id===id)); }
+function deleteAusflug(id){ const it = currentArrays.ausfluege.find(i=>i.id===id); deleteItem('ausfluege', it, it.title); }
+
+document.querySelectorAll('.chip[data-filter]').forEach(chip=>{
+  chip.addEventListener('click', ()=>{
+    document.querySelectorAll('.chip[data-filter]').forEach(c=>c.classList.remove('active'));
+    chip.classList.add('active');
+    currentFilter = chip.dataset.filter;
+    renderAusfluege();
+  });
+});
+document.querySelectorAll('.chip[data-sort]').forEach(chip=>{
+  chip.addEventListener('click', ()=>{
+    currentSort = currentSort==='az' ? 'rank' : 'az';
+    chip.textContent = currentSort==='az' ? '🔀 Reihenfolge' : '🔤 A–Z';
+    renderAusfluege();
+  });
+});
+document.getElementById('search').addEventListener('input', e=>{ searchTerm = e.target.value; renderAusfluege(); });
+
+/* ====================================================================
+   ABEND
+==================================================================== */
+function abendCardHTML(a){
+  return `
+  <div class="simplecard sortable-item ${a.featured?'featured':''}" data-id="${a.id}">
+    <div class="actionrow">
+      <div class="drag-handle">⠿</div>
+      <button class="actionbtn" onclick="openForm('abend', currentArrays.abend.find(x=>x.id==='${a.id}'))">✏️</button>
+      <button class="actionbtn del" onclick="deleteItem('abend', currentArrays.abend.find(x=>x.id==='${a.id}'), '${(a.title||'').replace(/'/g,"")}')">🗑️</button>
+    </div>
+    <h3>${a.featured?'✨ ':''}${a.title||''}</h3>
+    ${a.note?`<p>${a.note}</p>`:''}
+    <div class="tagrow">${(a.tags||[]).map(t=>`<span class="metapill">${t}</span>`).join('')}</div>
+  </div>`;
+}
+function renderAbend(){
+  const el = document.getElementById('abend-list');
+  const arr = currentArrays.abend.slice().sort((a,b)=>(a.order??0)-(b.order??0));
+  el.innerHTML = arr.map(abendCardHTML).join('') || '<div class="emptystate">Noch keine Ideen – leg los! 🎉</div>';
+  makeSortable(el, ids=>persistOrder('abend', ids));
+}
+
+/* ====================================================================
+   ESSEN
+==================================================================== */
+function silvesterCardHTML(s){
+  return `
+  <div class="simplecard sortable-item" data-id="${s.id}">
+    <div class="actionrow">
+      <div class="drag-handle">⠿</div>
+      <button class="actionbtn" onclick="openForm('silvester', currentArrays.silvester.find(x=>x.id==='${s.id}'))">✏️</button>
+      <button class="actionbtn del" onclick="deleteItem('silvester', currentArrays.silvester.find(x=>x.id==='${s.id}'), '${(s.title||'').replace(/'/g,"")}')">🗑️</button>
+    </div>
+    <h3>${s.letter||''} ${s.title||''}</h3>
+    <p>${s.note||''}</p>
+  </div>`;
+}
+function allgemeinCardHTML(a){
+  return `
+  <div class="simplecard sortable-item" data-id="${a.id}">
+    <div class="actionrow">
+      <div class="drag-handle">⠿</div>
+      <button class="actionbtn" onclick="openForm('allgemein', currentArrays.allgemein.find(x=>x.id==='${a.id}'))">✏️</button>
+      <button class="actionbtn del" onclick="deleteItem('allgemein', currentArrays.allgemein.find(x=>x.id==='${a.id}'), '${(a.t||'').replace(/'/g,"")}')">🗑️</button>
+    </div>
+    <h3>${a.t||''}</h3>
+    <p>${a.n||''}</p>
+  </div>`;
+}
+let abendessenNote = {text:''};
+
+function renderFruehstueck(){
+  const arr = currentArrays.fruehstueck.slice().sort((a,b)=>(a.order??0)-(b.order??0));
+  const groups = [];
+  arr.forEach(f=>{ const g=f.group||'Sonstiges'; if(!groups.includes(g)) groups.push(g); });
+  let html = `<div class="notice"><b>💬 Mein Input</b> Dunkel/blau markierte Punkte waren im Original-Board optisch hervorgehoben – vermutlich schon besorgt oder Favoriten.</div>`;
+  groups.forEach(g=>{
+    html += `<div class="groupheading">${g}</div>`;
+    html += `<div class="group-sortable" data-group="${escapeHtml(g)}">`;
+    html += arr.filter(f=>(f.group||'Sonstiges')===g).map(f=>`
+      <div class="checkitem sortable-item" data-id="${f.id}">
+        <div class="drag-handle">⠿</div>
+        <span class="name">${f.name||''}</span>
+        ${f.mark?`<span class="markpill">${f.mark}</span>`:''}
+        <button class="actionbtn" onclick="openForm('fruehstueck', currentArrays.fruehstueck.find(x=>x.id==='${f.id}'))">✏️</button>
+        <button class="actionbtn del" onclick="deleteItem('fruehstueck', currentArrays.fruehstueck.find(x=>x.id==='${f.id}'), '${(f.name||'').replace(/'/g,"")}')">🗑️</button>
+      </div>`).join('');
+    html += `</div>`;
+  });
+  document.getElementById('essen-content').innerHTML = html + `<button class="addbtn" onclick="openForm('fruehstueck', null)">➕ Frühstücksartikel hinzufügen</button>`;
+  document.querySelectorAll('.group-sortable').forEach(gc=>{
+    makeSortable(gc, ids=>persistOrder('essen/fruehstueck', ids));
+  });
+}
+function renderSilvester(){
+  const arr = currentArrays.silvester.slice().sort((a,b)=>(a.order??0)-(b.order??0));
+  let html = `<div class="notice"><b>💬 Mein Input</b> Bei 10 Personen eignen sich b) Tacos oder H) das volle Menü am besten als Buffet. a) Fondue ist charmant, aber organisatorisch aufwändiger.</div>`;
+  html += `<div id="silvester-sortable">${arr.map(silvesterCardHTML).join('')}</div>`;
+  html += `<button class="addbtn" onclick="openForm('silvester', null)">➕ Vorschlag hinzufügen</button>`;
+  document.getElementById('essen-content').innerHTML = html;
+  makeSortable(document.getElementById('silvester-sortable'), ids=>persistOrder('essen/silvester', ids));
+}
+function renderAllgemein(){
+  const arr = currentArrays.allgemein.slice().sort((a,b)=>(a.order??0)-(b.order??0));
+  let html = `<div id="allgemein-sortable">${arr.map(allgemeinCardHTML).join('')}</div>`;
+  html += `<button class="addbtn" onclick="openForm('allgemein', null)">➕ Wunsch hinzufügen</button>`;
+  document.getElementById('essen-content').innerHTML = html;
+  makeSortable(document.getElementById('allgemein-sortable'), ids=>persistOrder('essen/allgemein', ids));
+}
+function renderAbendessen(){
+  document.getElementById('essen-content').innerHTML = `
+    <div class="simplecard">
+      <div class="actionrow"><button class="actionbtn" onclick="editAbendessenNote()">✏️</button></div>
+      <h3>📄 Essensplan Abendessen</h3>
+      <p>${abendessenNote.text||''}</p>
+    </div>`;
+}
+function editAbendessenNote(){
+  document.getElementById('modalTitle').textContent = 'Abendessen-Notiz bearbeiten';
+  document.getElementById('modalFields').innerHTML = `<div class="field"><label>Text</label><textarea id="field_text">${escapeHtml(abendessenNote.text||'')}</textarea></div>`;
+  showModal();
+  document.getElementById('modalSave').onclick = async ()=>{
+    const text = document.getElementById('field_text').value;
+    await Store.set('essen/abendessenNote', {text});
+    showToast('✅ Gespeichert');
+    hideModal();
+  };
+}
+const ESSEN_RENDERERS = {fruehstueck:renderFruehstueck, silvester:renderSilvester, allgemein:renderAllgemein, abendessen:renderAbendessen};
+let currentEssenSub = 'fruehstueck';
+document.querySelectorAll('#essen-subtabs .subtab').forEach(st=>{
+  st.addEventListener('click', ()=>{
+    document.querySelectorAll('#essen-subtabs .subtab').forEach(s=>s.classList.remove('active'));
+    st.classList.add('active');
+    currentEssenSub = st.dataset.sub;
+    ESSEN_RENDERERS[currentEssenSub]();
+  });
+});
+
+/* ====================================================================
+   MEHR: Settings, Rooms, Cars
+==================================================================== */
+function renderSettingsCard(){
+  document.getElementById('settings-card').innerHTML = `
+    <div class="settingscard">
+      <div class="actionrow"><button class="actionbtn" onclick="editSettings()">✏️</button></div>
+      <h3>📅 ${formatDM(SETTINGS.tripStart)} – ${formatDM(SETTINGS.tripEnd)}</h3>
+      <p>Gruppengröße: ${SETTINGS.groupSize} Personen</p>
+    </div>`;
+}
+function editSettings(){ openFormSingleton('settings', SETTINGS, async values=>{ await Store.set('settings', values); }); }
+function openFormSingleton(type, existing, onSave){
+  const schema = SCHEMAS[type];
+  document.getElementById('modalTitle').textContent = 'Einstellungen bearbeiten';
+  document.getElementById('modalFields').innerHTML = schema.map(f=>fieldHTML(f, existing)).join('');
+  showModal();
+  document.getElementById('modalSave').onclick = async ()=>{
+    const values = {};
+    schema.forEach(f=> values[f.key] = readField(f));
+    await onSave(values);
+    showToast('✅ Gespeichert');
+    hideModal();
+  };
+}
+function formatDM(iso){
+  if(!iso) return '–';
+  const [y,m,d] = iso.split('-');
+  return `${d}.${m}.`;
+}
+
+function roomCardHTML(r){
+  return `
+  <div class="roomcard sortable-item" data-id="${r.id}">
+    <div class="drag-handle">⠿</div>
+    <span class="ic">🛏️</span>
+    <span class="roomnames">${(r.names||[]).join(' &amp; ')}</span>
+    <button class="actionbtn" onclick="openForm('rooms', currentArrays.rooms.find(x=>x.id==='${r.id}'))">✏️</button>
+    <button class="actionbtn del" onclick="deleteItem('rooms', currentArrays.rooms.find(x=>x.id==='${r.id}'), '${(r.names||[]).join(' & ').replace(/'/g,"")}')">🗑️</button>
+  </div>`;
+}
+function renderRooms(){
+  const arr = currentArrays.rooms.slice().sort((a,b)=>(a.order??0)-(b.order??0));
+  const el = document.getElementById('rooms-list');
+  el.innerHTML = arr.map(roomCardHTML).join('');
+  makeSortable(el, ids=>persistOrder('mehr/rooms', ids));
+}
+function carCardHTML(c){
+  const pct = Math.round(((c.names||[]).length/(c.seats||1))*100);
+  return `
+  <div class="carcard sortable-item" data-id="${c.id}">
+    <div class="actionrow">
+      <div class="drag-handle">⠿</div>
+      <button class="actionbtn" onclick="openForm('cars', currentArrays.cars.find(x=>x.id==='${c.id}'))">✏️</button>
+      <button class="actionbtn del" onclick="deleteItem('cars', currentArrays.cars.find(x=>x.id==='${c.id}'), '${(c.driver||'').replace(/'/g,"")}')">🗑️</button>
+    </div>
+    <h4>🚗 ${c.driver||''} (${(c.names||[]).length}/${c.seats||0} Plätze genannt)</h4>
+    <div class="names">${(c.names||[]).join(', ')}</div>
+    <div class="bar"><i style="width:${pct}%"></i></div>
+    ${c.note?`<p style="margin:8px 0 0; font-size:.74rem; color:var(--gray);">⚠️ ${c.note}</p>`:''}
+  </div>`;
+}
+function renderCars(){
+  const arr = currentArrays.cars.slice().sort((a,b)=>(a.order??0)-(b.order??0));
+  const el = document.getElementById('cars-list');
+  el.innerHTML = arr.map(carCardHTML).join('');
+  makeSortable(el, ids=>persistOrder('mehr/cars', ids));
+}
+
+/* ====================================================================
+   TABS
+==================================================================== */
+const TAB_INFO = {
+  ausfluege:{sub:"Ausflüge &amp; Aktivitäten", count:()=>`📋 ${currentArrays.ausfluege.length} Vorschläge`},
+  abend:{sub:"Abendunterhaltung", count:()=>`📋 ${currentArrays.abend.length} Ideen`},
+  essen:{sub:"Essenswünsche &amp; Verpflegung", count:()=>`🍽️ Essenswünsche`},
+  mehr:{sub:"Orga: Zimmer, Autos &amp; mehr", count:()=>`🗂️ Orga-Infos`}
+};
+function switchTab(tab){
+  document.querySelectorAll('nav.bottomnav button').forEach(b=>b.classList.toggle('active', b.dataset.tab===tab));
+  document.querySelectorAll('main > .screen').forEach(s=>s.classList.toggle('active', s.id==='screen-'+tab));
+  const info = TAB_INFO[tab];
+  if(info){
+    document.getElementById('tab-subtitle').innerHTML = info.sub;
+    document.getElementById('tab-count').textContent = info.count();
+  }
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+document.querySelectorAll('nav.bottomnav button').forEach(btn=>{
+  btn.addEventListener('click', ()=> switchTab(btn.dataset.tab));
+});
+
+/* ====================================================================
+   COUNTDOWN + SNOW
+==================================================================== */
+function updateCountdown(){
+  const start = new Date(SETTINGS.tripStart+'T00:00:00');
+  const now = new Date();
+  const diff = Math.ceil((start-now)/(1000*60*60*24));
+  const el = document.getElementById('countdown');
+  if(diff>0) el.textContent = `noch ${diff} Tage`;
+  else if(diff===0) el.textContent = `heute geht's los!`;
+  else el.textContent = `unterwegs ❄️`;
+  document.getElementById('trip-dates-pill').textContent = `📅 ${formatDM(SETTINGS.tripStart)} – ${formatDM(SETTINGS.tripEnd)}`;
+  document.getElementById('group-size-label').textContent = SETTINGS.groupSize;
+}
+(function(){
+  const snow = document.getElementById('snow');
+  for(let i=0;i<16;i++){
+    const f = document.createElement('div');
+    f.className='flake'; f.textContent='❄';
+    f.style.left = Math.random()*100+'%';
+    f.style.fontSize = (10+Math.random()*14)+'px';
+    f.style.animationDuration = (8+Math.random()*10)+'s';
+    f.style.animationDelay = (Math.random()*10)+'s';
+    f.style.opacity = 0.3 + Math.random()*0.5;
+    snow.appendChild(f);
+  }
+})();
+
+/* ====================================================================
+   INIT
+==================================================================== */
+async function initFirebaseMode(){
+  try{
+    const appMod = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
+    const dbMod = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js");
+    const app = appMod.initializeApp(firebaseConfig);
+    fbDb = dbMod.getDatabase(app);
+    fbRef = dbMod.ref; fbOnValue = dbMod.onValue; fbSet = dbMod.set;
+    fbUpdate = dbMod.update; fbRemove = dbMod.remove; fbGet = dbMod.get; fbChild = dbMod.child;
+    STORE_MODE = 'firebase';
+    dbMod.onValue(dbMod.ref(fbDb, '.info/connected'), snap=>{
+      setSyncPill(snap.val()===true ? 'live' : 'offline');
+    });
+    return true;
+  }catch(e){
+    console.warn('Firebase konnte nicht geladen werden, wechsle in Lokal-Modus.', e);
+    STORE_MODE = 'local';
+    setSyncPill('local');
+    return false;
+  }
+}
+
+async function init(){
+  if(FIREBASE_CONFIGURED){
+    await initFirebaseMode();
+  } else {
+    STORE_MODE = 'local';
+    LOCAL_DB = loadLocalDB();
+    setSyncPill('local');
+  }
+
+  await seedIfEmpty();
+
+  Store.listen('ausfluege', raw=>{ currentArrays.ausfluege = toSortedArray(raw); renderAusfluege(); });
+  Store.listen('abend', raw=>{ currentArrays.abend = toSortedArray(raw); renderAbend(); });
+  Store.listen('essen/silvester', raw=>{ currentArrays.silvester = toSortedArray(raw); if(currentEssenSub==='silvester') renderSilvester(); });
+  Store.listen('essen/allgemein', raw=>{ currentArrays.allgemein = toSortedArray(raw); if(currentEssenSub==='allgemein') renderAllgemein(); });
+  Store.listen('essen/fruehstueck', raw=>{ currentArrays.fruehstueck = toSortedArray(raw); if(currentEssenSub==='fruehstueck') renderFruehstueck(); });
+  Store.listen('essen/abendessenNote', raw=>{ abendessenNote = raw || {text:''}; if(currentEssenSub==='abendessen') renderAbendessen(); });
+  Store.listen('mehr/rooms', raw=>{ currentArrays.rooms = toSortedArray(raw); renderRooms(); });
+  Store.listen('mehr/cars', raw=>{ currentArrays.cars = toSortedArray(raw); renderCars(); });
+  Store.listen('settings', raw=>{
+    if(raw){ SETTINGS = raw; }
+    updateCountdown();
+    renderSettingsCard();
+    renderAusfluege();
+  });
+
+  renderFruehstueck();
+  switchTab('ausfluege');
+}
+
+init();
+</script>
+</body>
+</html>
